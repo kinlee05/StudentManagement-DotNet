@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="QuanLySinhVien.Business/QuanLySinhVien.Business.csproj" />
+  <Project Path="QuanLySinhVien.DataAccess/QuanLySinhVien.DataAccess.csproj" />
+  <Project Path="QuanLySinhVien.Presentation/QuanLySinhVien.Presentation.csproj" />
+  <Project Path="QuanLySinhVien/QuanLySinhVien.csproj" />
+</Solution>
