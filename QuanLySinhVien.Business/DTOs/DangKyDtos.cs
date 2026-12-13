@@ -15,7 +15,9 @@ public class KyHocDto
 {
     public int HocKy { get; set; }
     public string NamHoc { get; set; } = "";
-    public string HienThi => $"Học kỳ {HocKy} - Năm học {NamHoc}";
+    public string HienThi => HocKy == 0
+    ? "-- Tất cả học kỳ --"
+    : $"Học kỳ {HocKy} - Năm học {NamHoc}";
 }
 
 /// <summary>Lớp học phần đang mở, hiển thị ở lưới phía trên.</summary>
