@@ -79,4 +79,61 @@ public class GpaService
                 .ToList()
         };
     }
+    public List<GpaSinhVienDto> LayGpaTatCa()
+    {
+        using var db = DbContextFactory.Create();
+
+        var dsSv = db.SinhViens.AsNoTracking()
+            .OrderBy(s => s.MaSv)
+            .Select(s => new { s.MaSv, s.HoTen, s.MaLop, TenLop = s.MaLopNavigation.TenLop })
+            .ToList();
+
+        var rows = (from d in db.DangKyHocPhans.AsNoTracking()
+                    join l in db.LopHocPhans on d.MaLhp equals l.MaLhp
+                    join m in db.MonHocs on l.MaMon equals m.MaMon
+                    join diem in db.Diems on d.MaDk equals diem.MaDk
+                    where d.TrangThai == DaDangKy && diem.DiemTongKet != null
+                    select new
+                    {
+                        d.MaSv,
+                        m.MaMon,
+                        m.SoTinChi,
+                        d.NgayDangKy,
+                        TongKet = diem.DiemTongKet!.Value,
+                        He4 = diem.Diem4!.Value
+                    }).ToList();
+
+        // Mỗi sinh viên: nhóm theo môn, chọn lần điểm hệ 4 cao nhất
+        var lanTinhTheoSv = rows
+            .GroupBy(r => r.MaSv)
+            .ToDictionary(
+                g => g.Key,
+                g => g.GroupBy(r => r.MaMon)
+                      .Select(m => m.OrderByDescending(r => r.He4)
+                                    .ThenByDescending(r => r.TongKet)
+                                    .ThenByDescending(r => r.NgayDangKy)
+                                    .First())
+                      .ToList());
+
+        return dsSv.Select(s =>
+        {
+            lanTinhTheoSv.TryGetValue(s.MaSv, out var cacMon);
+            int tongTc = cacMon?.Sum(r => r.SoTinChi) ?? 0;
+            decimal? gpa = tongTc == 0
+                ? null
+                : Math.Round(cacMon!.Sum(r => r.He4 * r.SoTinChi) / tongTc, 2, MidpointRounding.AwayFromZero);
+
+            return new GpaSinhVienDto
+            {
+                MaSv = s.MaSv,
+                HoTen = s.HoTen,
+                MaLop = s.MaLop,
+                TenLop = s.TenLop,
+                TongTinChi = tongTc,
+                Gpa = gpa,
+                XepLoai = gpa == null ? "Chưa có điểm" : DiemHelper.XepLoai(gpa.Value)
+            };
+        }).ToList();
+    }
+
 }
