@@ -1,4 +1,6 @@
-﻿using QuanLySinhVien.Business;
+﻿using QuanLySinhVien.Business.Common;
+using QuanLySinhVien.Business.DTOs;
+using QuanLySinhVien.Business.Services;
 using QuanLySinhVien.Presentation.Helpers;
 using System;
 using System.Collections.Generic;

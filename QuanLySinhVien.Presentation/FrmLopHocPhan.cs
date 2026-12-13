@@ -1,4 +1,4 @@
-﻿using QuanLySinhVien.Business;
+﻿using QuanLySinhVien.Business.Services;
 using QuanLySinhVien.DataAccess.Entities;
 using QuanLySinhVien.Presentation.Helpers;
 using System;
@@ -10,6 +10,7 @@ public partial class FrmLopHocPhan : Form
 
     private string? _maDangChon;   // mã LHP của dòng đang chọn; null = đang nhập mới
     private bool _dangNap;         // true khi đang nạp dữ liệu, để bỏ qua sự kiện chọn dòng
+    private bool _daKhoiTao;
 
     public FrmLopHocPhan()
     {
@@ -31,10 +32,26 @@ public partial class FrmLopHocPhan : Form
             _dangNap = false;
 
             TaiLai(null);
+            _daKhoiTao = true;
         }
         catch (Exception ex)
         {
             _dangNap = false;
+            MessageHelper.XuLyLoi(ex);
+        }
+    }
+
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (!_daKhoiTao || _dangNap) return;
+
+        try
+        {
+            TaiLai(_maDangChon);
+        }
+        catch (Exception ex)
+        {
             MessageHelper.XuLyLoi(ex);
         }
     }
